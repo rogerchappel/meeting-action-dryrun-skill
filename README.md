@@ -113,6 +113,13 @@ The parser and artifact generation are deterministic and conservative. They do n
 calendar state, organization-specific ownership rules, or commitments that are
 not present in the supplied notes.
 
+## Runtime support
+
+This package supports Node.js 20, 22, 24, and 25. Node.js 26 and later are
+not currently supported; the `engines` range (`>=20 <26`) is intentional. CI
+checks every supported major so runtime policy and the package engine range stay
+aligned. Update both this list and `package.json` when changing supported majors.
+
 ## Support
 
 Report public release-readiness issues at https://github.com/rogerchappel/meeting-action-dryrun-skill/issues.
