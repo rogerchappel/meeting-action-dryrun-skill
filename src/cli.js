@@ -85,8 +85,12 @@ function canonical(file) {
 
 function assertDistinctInputs(notesFile, attendeesFile, outDir) {
   const inputs = [notesFile, attendeesFile].filter(Boolean).map(canonical);
+  const outputDirectory = canonical(outDir);
   const outputs = ['action-plan.json', 'review-brief.md'].map((file) => canonical(path.join(outDir, file)));
   if (inputs.some((input) => outputs.includes(input))) throw new Error('Output path collides with an input file');
+  if (inputs.some((input) => input === outputDirectory || input.startsWith(outputDirectory + path.sep))) {
+    throw new Error('Output directory overlaps an input file');
+  }
 }
 
 const { attendeesFile, generatedAt, notesFile, outDir, strict } = parseArgs(args);
