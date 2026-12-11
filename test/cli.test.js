@@ -176,3 +176,28 @@ test('package smoke rejects a package missing required files', () => {
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /package smoke missing entries/);
 });
+
+test('refuses output directory that contains an input before creating output', () => withTemp((dir) => {
+  const out = path.join(dir, 'output');
+  fs.mkdirSync(out);
+  const notes = write(out, 'notes.md', 'ACTION: preserve this input');
+  const result = runCli(['--notes', notes, '--out', out]);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Output directory overlaps an input file/);
+  assert.equal(fs.readFileSync(notes, 'utf8'), 'ACTION: preserve this input');
+  assert.equal(fs.existsSync(path.join(out, 'action-plan.json')), false);
+  assert.equal(fs.existsSync(path.join(out, 'review-brief.md')), false);
+}));
+
+test('refuses an output directory containing an input before replacing artifacts', () => withTemp((dir) => {
+  const out = path.join(dir, 'nested');
+  fs.mkdirSync(out);
+  const notes = write(out, 'notes.md', 'ACTION: preserve this input');
+  const existing = write(out, 'action-plan.json', 'existing output');
+  const result = runCli(['--notes', notes, '--out', out]);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Output directory overlaps an input file/);
+  assert.equal(fs.readFileSync(notes, 'utf8'), 'ACTION: preserve this input');
+  assert.equal(fs.readFileSync(existing, 'utf8'), 'existing output');
+  assert.equal(fs.existsSync(path.join(out, 'review-brief.md')), false);
+}));
