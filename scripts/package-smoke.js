@@ -34,8 +34,17 @@ try {
   const files = new Set(metadata.files.map(({ path: file }) => file));
   const missing = required.filter((entry) => !files.has(entry));
   if (missing.length > 0) throw new Error(`package smoke missing entries:\n${missing.join('\n')}`);
+  if (!files.has('package.json')) throw new Error('package smoke missing package.json');
 
   const tarball = path.join(temporaryDirectory, metadata.filename);
+  const packagedManifestText = run('tar', ['-xOf', tarball, 'package/package.json']).stdout;
+  const packagedManifest = JSON.parse(packagedManifestText);
+  const manifestMetadata = ['name', 'version', 'description', 'scripts', 'engines', 'repository', 'license'];
+  for (const field of manifestMetadata) {
+    if (JSON.stringify(packagedManifest[field]) !== JSON.stringify(JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'))[field])) {
+      throw new Error(`packaged package.json has missing or altered ${field} metadata`);
+    }
+  }
   const consumer = path.join(temporaryDirectory, 'consumer');
   fs.mkdirSync(consumer);
   fs.writeFileSync(path.join(consumer, 'package.json'), '{"private":true,"type":"module"}\n');
