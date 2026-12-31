@@ -120,6 +120,16 @@ not currently supported; the `engines` range (`>=20 <26`) is intentional. CI
 checks every supported major so runtime policy and the package engine range stay
 aligned. Update both this list and `package.json` when changing supported majors.
 
+## Node.js support
+
+The package supports Node.js 20 through 24 (`>=20 <26` in `package.json`). CI
+checks Node.js 20, 22, and 24. The upper bound is intentional: support is
+limited to major versions that this project has explicitly included in its
+compatibility matrix; a newly released major is not considered supported until
+its runtime and release checks have passed. When updating the range, update
+`package.json` and the CI matrix together, then run `npm run release:check` on
+each supported major before documenting the new bound.
+
 ## Support
 
 Report public release-readiness issues at https://github.com/rogerchappel/meeting-action-dryrun-skill/issues.
